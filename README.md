@@ -1,26 +1,46 @@
 # German Public-Sector Digital Demand Intelligence
 
-A portfolio analytics project exploring published public procurement demand in Germany, with an initial focus on digital-service opportunities. It combines TED notice data, a Python ingestion workflow, a MySQL relational model, and an interactive Power BI report.
+**A market-intelligence project that turns 1.3 million public procurement notices into decision support for consulting and business-development firms.**
 
-## Project question
+> **Status: work in progress.** The TED dataset is loaded and a two-page Power BI report is live. Further analyses and reproducible code are being added step by step (see [Planned extensions](#planned-extensions)). Details: [implementation status](docs/implementation-status.md).
 
-**How can published procurement notices help identify recurring buyers, categories, and changes in Germany's public-sector digital-service demand?**
+## The problem
 
-## Purpose and intended use
+Consultancies must decide where to focus their business development. Public-sector demand in Germany is published as hundreds of thousands of individual notices, which makes it hard to see which sectors are growing, which buyers procure repeatedly, and how large a segment is.
 
-This project examines published procurement notices to make patterns in buyers, categories, and publication timing easier to explore. The report is intended for analysts and public-sector stakeholders interested in Germany's published procurement demand. It makes the data scope, measure definitions, and source coverage explicit.
+## The approach
+
+The project retrieves German procurement notices from TED (2016-10-28 to 2026-10-29) through the public API, stores them in a relational MySQL model, and exposes them in an interactive Power BI report. Notices are classified by CPV category, notice type, and contract nature, so demand can be explored by category, time period, and contract type.
+
+`TED API → Python → MySQL → Power BI Desktop`
+
+## Business questions answered so far
+
+- How does published notice volume develop over time (annual and monthly)?
+- Which CPV categories have the most notices?
+- How are notices distributed by notice type and by contract nature (services, supplies, works)?
+
+## Planned extensions
+
+The project is under active development. The following parts will be added and documented here as they are completed:
+
+- Sector segmentation: mapping CPV categories to business-friendly industries, with growth and decline trends per sector
+- Buyer analysis: recurring buyers and their procurement patterns
+- Contract-value analysis for market-size estimates (current figures are notice counts only)
+- DÖE as a second source for below-threshold notices
+- Sanitized, reproducible ingestion code with setup instructions
+
+## Intended users
+
+Managing directors and business-development leads at consulting firms who need a data-driven basis for choosing focus sectors and target buyers.
 
 ## Current results
 
 - **TED scope:** German buyers; publication dates from **2016-10-28 through 2026-10-29** (inclusive).
-- **Loaded TED dataset:** **1,316,938 distinct notices** in the local MySQL database.
-- **Dashboard:** The two-page Power BI report includes a distinct-notice KPI, annual and monthly publication trends, the top 10 CPV categories, TED notice types with readable labels, and notice counts by contract nature.
+- **Loaded dataset:** **1,316,938 distinct notices** in the local MySQL database.
+- **Dashboard:** Two Power BI pages with a distinct-notice KPI, annual and monthly publication trends, the top 10 CPV categories, TED notice types with readable labels, and notice counts by contract nature.
 - **Contract nature:** A MySQL view normalizes lot-level JSON values into distinct notice–contract-nature pairs. A notice is counted once within each nature category; categories can overlap.
 - **Time coverage:** 2026 is partial through 29 October.
-- **DÖE staging:** The September 2026 DÖE export is loaded into local MySQL staging tables. The raw `doe_raw_notice` and `doe_raw_purpose` tables are being explored in Power Query; DÖE has not been integrated into the TED analytical model or report. See [DÖE staging and Power Query status](docs/doe-staging-and-power-query.md).
-- **Repository contents:** reusable starter SQL, project documentation, and selected dashboard screenshots are committed. The working ingestion script, populated database, and Power BI report remain local.
-
-See the [Power BI dashboard notes](docs/powerbi-dashboard.md) and [implementation status](docs/implementation-status.md) for details.
 
 ## Dashboard preview
 
@@ -32,18 +52,13 @@ See the [Power BI dashboard notes](docs/powerbi-dashboard.md) and [implementatio
 
 ![Time and Contract Analysis dashboard](assets/Dash_2.PNG)
 
-## Data flow
-
-`TED API → Python → MySQL → Power BI Desktop`
-
-TED is the source for the current report. DÖE is in a separate local staging and Power Query exploration workflow; it is not yet part of the report model. Python retrieves TED notices using iteration-token pagination and loads structured data into MySQL.
-
 ## Skills demonstrated
 
-- Public API data retrieval and token-based pagination
+- Market and trend analysis on large public datasets
+- Public API data retrieval with token-based pagination
 - Python data processing and MySQL Connector
 - Relational schema design, keys, and SQL
-- Power BI data modeling, filtering, and time-series reporting
+- Power BI data modeling and dashboard reporting
 - Source documentation, data coverage, and reproducible project communication
 
 ## Repository guide
@@ -55,15 +70,13 @@ TED is the source for the current report. DÖE is in a separate local staging an
 - `powerbi/`: report documentation; the PBIX remains local
 - `data/`: local workspace guidance; raw bulk data is not committed
 
-## Reproducibility and data handling
+## Data limits and handling
 
-The local database and Power BI file depend on the owner's Windows setup. Credentials, API continuation tokens, checkpoint files, and the bulk extract are intentionally excluded. Setup instructions and sanitized, reusable ingestion code are planned repository deliverables.
-
-TED records represent published notices available in the selected source and query scope. The notice count is a count of distinct notice records, not a measure of contract value or total German public procurement.
-
-## Sources and reuse
-
-TED is the primary source for the current analysis. DÖE is being staged locally as a potential source for national below-threshold coverage; it is not yet combined with TED. Review the [data-source register](docs/data-sources.md) and [DÖE staging notes](docs/doe-staging-and-power-query.md) for source scope and data-handling details. Source data terms and attribution requirements should be checked before redistribution; this repository does not include the downloaded bulk data.
+- A notice count is a count of distinct published notice records. It is **not** a measure of contract value or of total German public procurement.
+- Coverage is limited to notices published on TED for the selected query and period.
+- Buyer, CPV, and geographic fields can be missing or inconsistent in the source.
+- Credentials, API continuation tokens, checkpoint files, the populated database, and the bulk extract are intentionally excluded. The ingestion script and PBIX currently remain local.
+- Check source terms and attribution requirements before redistributing any downloaded data. See the [data-source register](docs/data-sources.md).
 
 ## Project documentation
 
@@ -71,5 +84,4 @@ TED is the primary source for the current analysis. DÖE is being staged locally
 - [Implementation status](docs/implementation-status.md)
 - [Project charter](docs/project-charter.md)
 - [Data sources](docs/data-sources.md)
-- [DÖE staging and Power Query](docs/doe-staging-and-power-query.md)
 - [Power BI dashboard notes](docs/powerbi-dashboard.md)
